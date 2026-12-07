@@ -103,6 +103,18 @@ public class InetTest {
         assertEquals("1::4:5:6:7:0", toOptimalString(InetAddress.getByName("1:0:0:4:5:6:7:0")));
     }
 
+    @Test
+    public void testOverlongHexGroupsRejected() {
+        // RFC 4291 section 2.2: each group is one to four hexadecimal digits
+        assertNull(parseInet6AddressToBytes("00001::"));
+        assertNull(parseInet6AddressToBytes("::00001"));
+        assertNull(parseInet6AddressToBytes("1:2:3:4:5:6:7:00008"));
+        assertNull(parseInet6AddressToBytes("1::000ff:1.2.3.4"));
+        assertNull(parseInet6Address("00001::"));
+        assertArrayEquals(parseInet6AddressToBytes("1::"), parseInet6AddressToBytes("0001::"));
+        assertArrayEquals(parseInet6AddressToBytes("1:2:3:4:5:6:7:8"), parseInet6AddressToBytes("0001:2:3:4:5:6:7:0008"));
+    }
+
     /**
      * Test IPv6 formatting adheres to RFC 5952 §4.2.3 (compressing the longest run of zeroes,
      * or the first run in case of a tie).
