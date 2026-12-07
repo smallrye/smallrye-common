@@ -91,6 +91,18 @@ public class InetTest {
         assertNull(parseInet4AddressToBytes("1"));
     }
 
+    @Test
+    public void testNonAsciiDigitsRejected() {
+        // Arabic-Indic digits (U+0660..U+0669) and fullwidth digits (U+FF10..U+FF19) are Unicode digits, not ASCII
+        assertNull(parseInet4AddressToBytes("\u0661\u0662\u0667.0.0.1"));
+        assertNull(parseInet4AddressToBytes("127.0.0.\uff11"));
+        assertNull(parseInet4Address("127.0.0.\uff11"));
+        assertNull(parseInet6AddressToBytes("::\uff11"));
+        assertNull(parseInet6AddressToBytes("::ffff:127.0.0.\u0661"));
+        assertNull(parseInet6AddressToBytes("\uff21::1")); // fullwidth A
+        assertNull(parseInet6Address("::\uff11"));
+    }
+
     /**
      * Test IPv6 formatting for addresses ending in a single zero.
      *

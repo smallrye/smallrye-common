@@ -833,8 +833,8 @@ public final class Inet {
                 char c = segments[i].charAt(charIdx);
                 if (c == '.' && i != segments.length - 1) {
                     return null; // "." is allowed in the last segment only
-                } else if (c != '.' && c != ':' && Character.digit(c, 16) == -1) {
-                    return null; // not ".", ":" or a digit
+                } else if (c != '.' && c != ':' && !isAsciiHexDigit(c)) {
+                    return null; // not ".", ":" or an ASCII hexadecimal digit
                 }
             }
         }
@@ -933,8 +933,8 @@ public final class Inet {
                 return null; // empty segment
             }
             for (int cidx = 0; cidx < segment.length(); cidx++) {
-                if (Character.digit(segment.charAt(cidx), 10) < 0) {
-                    return null; // not a digit
+                if (!isAsciiDigit(segment.charAt(cidx))) {
+                    return null; // not an ASCII digit
                 }
             }
         }
@@ -1096,6 +1096,14 @@ public final class Inet {
     public static ProtocolFamily getProtocolFamily(InetAddress inetAddress) {
         Assert.checkNotNullParam("inetAddress", inetAddress);
         return inetAddress instanceof Inet6Address ? StandardProtocolFamily.INET6 : StandardProtocolFamily.INET;
+    }
+
+    private static boolean isAsciiDigit(char c) {
+        return c >= '0' && c <= '9';
+    }
+
+    private static boolean isAsciiHexDigit(char c) {
+        return isAsciiDigit(c) || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F';
     }
 
     private static byte parseDecimal(String number) {
