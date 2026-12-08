@@ -31,6 +31,17 @@ public class JpmsVersionTest {
         checkJpmsConsistency("1-3", "1+2-3");
     }
 
+    @Test
+    public void testJpmsCompareZero() {
+        checkJpmsConsistency("1", "0");
+        checkJpmsConsistency("1.0", "0");
+        checkJpmsConsistency("0", "0.0");
+        checkJpmsConsistency("0", "0.1");
+        checkJpmsConsistency("0-a", "0");
+        checkJpmsConsistency("0+b", "0");
+        checkJpmsConsistency("0.0-a", "0.1");
+    }
+
     private static void checkJpmsConsistency(String v1, String v2) {
         assumeTrue(JDKSpecific.hasJpms());
         assertEquals(JDKSpecific.compareJpms(v1, v2), VersionScheme.JPMS.compare(v1, v2));
