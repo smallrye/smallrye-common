@@ -13,7 +13,23 @@ public abstract class AbstractVersionScheme<I extends AbstractVersionIterator> i
     }
 
     public int compare(final String v1, final String v2) {
-        return compareNext(iterate(v1), iterate(v2));
+        final I i1 = iterate(v1);
+        final I i2 = iterate(v2);
+        final boolean n1 = i1.hasNext();
+        final boolean n2 = i2.hasNext();
+        if (n1 != n2) {
+            // a version with no significant segments, such as "0" or "0.0", is zero:
+            // compare it as an empty number with the first segment of the other version
+            if (n1) {
+                i1.next();
+                i2.insertEmptyNumber();
+            } else {
+                i1.insertEmptyNumber();
+                i2.next();
+            }
+            return compare(i1, i2);
+        }
+        return compareNext(i1, i2);
     }
 
     public abstract I iterate(final String version);

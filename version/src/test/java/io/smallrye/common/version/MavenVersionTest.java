@@ -81,6 +81,24 @@ public class MavenVersionTest {
         checkMavenConsistency("0.4.final.4", "0.4.0.4");
     }
 
+    @Test
+    public void testMavenCompareZero() throws Exception {
+        checkMavenConsistency("1", "0");
+        checkMavenConsistency("10", "0");
+        checkMavenConsistency("1", "0.0");
+        checkMavenConsistency("1", "0-final");
+        checkMavenConsistency("0", "0.0");
+        checkMavenConsistency("0", "00");
+        checkMavenConsistency("0", "0.1");
+        checkMavenConsistency("0", "0-alpha");
+        checkMavenConsistency("0", "0a1");
+        checkMavenConsistency("0", "0_rc1");
+        checkMavenConsistency("0", "0.sp");
+        checkMavenConsistency("0", "1-final");
+        checkMavenConsistency("0.final", "1");
+        checkMavenConsistency("0-ga", "1-SNAPSHOT");
+    }
+
     private static final org.eclipse.aether.version.VersionScheme MR_SCHEME = new GenericVersionScheme();
 
     private static void checkMavenConsistency(String v1, String v2) throws InvalidVersionSpecificationException {

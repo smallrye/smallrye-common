@@ -85,4 +85,17 @@ public class BasicVersionTest {
         assertEquals(1, VersionScheme.BASIC.compare("5.1-alpha", "5"));
         assertEquals(-1, VersionScheme.BASIC.compare("alpha", "5"));
     }
+
+    @Test
+    public void testCompareToZero() {
+        assertEquals(1, VersionScheme.BASIC.compare("1", "0"));
+        assertEquals(-1, VersionScheme.BASIC.compare("0", "1"));
+        assertEquals(1, VersionScheme.BASIC.compare("1.0", "0.0"));
+        assertEquals(1, VersionScheme.BASIC.compare("0.1", "0"));
+        assertEquals(-1, VersionScheme.BASIC.compare("0", "0.1"));
+        assertEquals(0, VersionScheme.BASIC.compare("0", "0.0"));
+        assertEquals(-1, VersionScheme.BASIC.compare("0-alpha", "0"));
+        assertEquals(1, VersionScheme.BASIC.compare("0", "0-alpha"));
+        assertEquals(-1, VersionScheme.BASIC.compare("alpha", "0"));
+    }
 }
