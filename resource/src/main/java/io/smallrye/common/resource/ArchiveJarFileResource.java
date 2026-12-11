@@ -98,13 +98,18 @@ final class ArchiveJarFileResource extends JarFileResource {
                         // find the entry that comes next; a directory might have many entries so skip them all at once
                         String entry = archive.entryName(idx);
                         int sl = entry.indexOf('/', pathName().length() + 1);
+                        final long resIdx;
                         if (sl != -1) {
+                            // If '/' is not at the end of entry, no explicit directory entry exists; synthesize a virtual directory
+                            resIdx = sl == entry.length() - 1 ? idx : -idx - 1;
                             entry = entry.substring(0, sl);
+                        } else {
+                            resIdx = idx;
                         }
                         String nextEntry = entry + AFTER;
                         long entryAfter = archive.findEntry(nextEntry, idx + 1, end);
                         next = entryAfter < 0 ? -entryAfter - 1 : entryAfter;
-                        return new ArchiveJarFileResource(entry, archive, base, idx);
+                        return new ArchiveJarFileResource(entry, archive, base, resIdx);
                     }
                 };
             }

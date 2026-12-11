@@ -113,6 +113,105 @@ public class JarFileResourceLoaderTests {
         }
     }
 
+    /**
+     * Verify that virtual directories synthesized when listing entries without explicit directory entries
+     * behave as directories across multiple nesting levels.
+     *
+     * @throws IOException if an I/O error occurs
+     */
+    @Test
+    public void testVirtualDirectoriesFromFilesOnly() throws IOException {
+        try (JarFileResourceLoader rl = makeJar(
+                deflate("com/example/auto/Tool.class", FILE_TXT),
+                store("com/example/other/Data.txt", FILE_TXT))) {
+            Resource rootDir = rl.findResource("/");
+            assertNotNull(rootDir);
+            assertTrue(rootDir.isDirectory());
+
+            Resource com;
+            try (DirectoryStream<Resource> ds = rootDir.openDirectoryStream()) {
+                Iterator<Resource> it = ds.iterator();
+                assertTrue(it.hasNext());
+                com = it.next();
+                assertFalse(it.hasNext());
+            }
+            assertEquals("com", com.pathName());
+            assertTrue(com.isDirectory());
+            assertEquals(0, com.size());
+            assertNull(com.modifiedTime());
+
+            Resource example;
+            try (DirectoryStream<Resource> ds = com.openDirectoryStream()) {
+                Iterator<Resource> it = ds.iterator();
+                assertTrue(it.hasNext());
+                example = it.next();
+                assertFalse(it.hasNext());
+            }
+            assertEquals("com/example", example.pathName());
+            assertTrue(example.isDirectory());
+            assertEquals(0, example.size());
+            assertNull(example.modifiedTime());
+
+            Set<String> subdirs = new HashSet<>(Set.of("com/example/auto", "com/example/other"));
+            try (DirectoryStream<Resource> ds = example.openDirectoryStream()) {
+                for (Resource subdir : ds) {
+                    assertTrue(subdirs.remove(subdir.pathName()));
+                    assertTrue(subdir.isDirectory());
+                    assertEquals(0, subdir.size());
+                    assertNull(subdir.modifiedTime());
+                    try (DirectoryStream<Resource> childDs = subdir.openDirectoryStream()) {
+                        Iterator<Resource> childIt = childDs.iterator();
+                        assertTrue(childIt.hasNext());
+                        Resource file = childIt.next();
+                        assertFalse(childIt.hasNext());
+                        assertFalse(file.isDirectory());
+                        assertEquals(FILE_TXT, file.asString(StandardCharsets.UTF_8));
+                    }
+                }
+            }
+            assertTrue(subdirs.isEmpty());
+        }
+    }
+
+    /**
+     * Verify that a virtual directory whose first child is an explicit empty subdirectory entry
+     * does not skip that subdirectory when opened as a directory stream.
+     *
+     * @throws IOException if an I/O error occurs
+     */
+    @Test
+    public void testVirtualDirectoryWithEmptyExplicitSubdir() throws IOException {
+        try (JarFileResourceLoader rl = makeJar(dir("dir2/empty"))) {
+            Resource rootDir = rl.findResource("/");
+            assertNotNull(rootDir);
+
+            Resource dir2;
+            try (DirectoryStream<Resource> ds = rootDir.openDirectoryStream()) {
+                Iterator<Resource> it = ds.iterator();
+                assertTrue(it.hasNext());
+                dir2 = it.next();
+                assertFalse(it.hasNext());
+            }
+            assertEquals("dir2", dir2.pathName());
+            assertTrue(dir2.isDirectory());
+            assertEquals(0, dir2.size());
+            assertNull(dir2.modifiedTime());
+
+            try (DirectoryStream<Resource> ds = dir2.openDirectoryStream()) {
+                Iterator<Resource> it = ds.iterator();
+                assertTrue(it.hasNext());
+                Resource empty = it.next();
+                assertFalse(it.hasNext());
+                assertEquals("dir2/empty", empty.pathName());
+                assertTrue(empty.isDirectory());
+                assertEquals(0, empty.size());
+                try (DirectoryStream<Resource> emptyDs = empty.openDirectoryStream()) {
+                    assertFalse(emptyDs.iterator().hasNext());
+                }
+            }
+        }
+    }
+
     private static JarFileResourceLoader makeJar(Entry... entries) throws IOException {
         ByteArrayOutputStream os = new ByteArrayOutputStream();
         try (ZipOutputStream zos = new ZipOutputStream(os)) {
