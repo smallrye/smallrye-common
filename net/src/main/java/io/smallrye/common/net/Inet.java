@@ -1115,6 +1115,9 @@ public final class Inet {
     }
 
     private static short parseHexadecimal(String hexNumber) {
+        if (hexNumber.length() > 4) {
+            throw new NumberFormatException(); // a group is one to four hexadecimal digits
+        }
         int i = Integer.parseInt(hexNumber, 16);
         if (i > 0xffff) {
             throw new NumberFormatException();
