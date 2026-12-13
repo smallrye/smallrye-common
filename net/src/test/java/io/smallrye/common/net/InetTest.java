@@ -3,6 +3,7 @@ package io.smallrye.common.net;
 import static io.smallrye.common.net.Inet.*;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -71,6 +72,25 @@ public class InetTest {
         assertNull(parseInet6AddressToBytes("::1.2.3"));
         assertNull(parseInet6AddressToBytes("::1.2.3.4.5"));
         assertNull(parseInet6AddressToBytes("::1.2.3.256"));
+    }
+
+    @Test
+    public void testCompressionWithoutZeroGroupsRejected() {
+        // RFC 4291 section 2.2: "::" stands for one or more groups of zeros
+        assertNull(parseInet6AddressToBytes("1:2:3:4:5:6:7::8"));
+        assertNull(parseInet6AddressToBytes("1::2:3:4:5:6:7:8"));
+        assertNull(parseInet6AddressToBytes("1:2:3:4:5:6::1.2.3.4"));
+        assertNull(parseInet6AddressToBytes("::1:2:3:4:5:6:1.2.3.4"));
+        assertNull(parseInet6AddressToBytes("1:2:3:4:5:6:7::1.2.3.4"));
+        assertNull(parseInet6AddressToBytes("1::2:3:4:5:6:7:1.2.3.4"));
+        assertNull(parseInet6Address("1:2:3:4:5:6:7::1.2.3.4"));
+        assertFalse(isInet6Address("1:2:3:4:5:6:7::1.2.3.4"));
+        assertNull(parseCidrAddress("1:2:3:4:5:6:7::1.2.3.4/64"));
+        assertArrayEquals(parseInet6AddressToBytes("1:2:3:4:5:6:7:0"), parseInet6AddressToBytes("1:2:3:4:5:6:7::"));
+        assertArrayEquals(parseInet6AddressToBytes("0:2:3:4:5:6:7:8"), parseInet6AddressToBytes("::2:3:4:5:6:7:8"));
+        assertArrayEquals(parseInet6AddressToBytes("1:2:3:4:5:0:7:8"), parseInet6AddressToBytes("1:2:3:4:5::7:8"));
+        assertArrayEquals(parseInet6AddressToBytes("1:2:3:4:5:0:1.2.3.4"), parseInet6AddressToBytes("1:2:3:4:5::1.2.3.4"));
+        assertArrayEquals(parseInet6AddressToBytes("0:2:3:4:5:6:1.2.3.4"), parseInet6AddressToBytes("::2:3:4:5:6:1.2.3.4"));
     }
 
     @Test

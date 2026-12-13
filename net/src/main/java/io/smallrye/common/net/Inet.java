@@ -877,6 +877,9 @@ public final class Inet {
             skipIndex = 0;
             skippedSegments = 0;
         }
+        if (emptyIndex != -1 && skippedSegments < 1) {
+            return null; // "::" must stand for at least one group of zeros
+        }
 
         ByteBuffer bytes = ByteBuffer.allocate(16);
 
