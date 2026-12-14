@@ -63,19 +63,12 @@ jobs:
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 21
+          java-version: 25
           cache: 'maven'
           cache-dependency-path: '**/pom.xml'
 
-      - name: build with coverage
+      - name: build with docs and coverage
         run: |
           mvn -q -N "io.takari:maven:${{env.IO_TAKARI_MAVEN_WRAPPER_VERSION}}:wrapper" "-Dmaven=${{env.MAVEN_VERSION}}"
-          ./mvnw -B -ntp verify -Pcoverage
-
-      - uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: 21
-
-      - name: sonar
-        run: ./mvnw -B -ntp sonar:sonar -Dsonar.projectKey=smallrye_smallrye-common -Dsonar.token=${{secrets.SONAR_TOKEN}}
+          ./mvnw -B -ntp verify -Pcoverage javadoc:javadoc
+          ./mvnw -B -ntp org.sonarsource.scanner.maven:sonar-maven-plugin:sonar -Psonar -Dsonar.projectKey=smallrye_smallrye-common -Dsonar.token=${{secrets.SONAR_TOKEN}}
