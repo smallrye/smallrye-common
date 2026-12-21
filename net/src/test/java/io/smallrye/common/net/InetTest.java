@@ -193,6 +193,20 @@ public class InetTest {
         assertEquals("1::ffff:0:0:0", toOptimalString(bytes(1, 0, 0, 0, 0xffff, 0, 0, 0)));
     }
 
+    @Test
+    public void testCidrMaskAsciiDigitsOnly() {
+        assertEquals(24, parseCidrAddress("10.0.0.0/24").getNetmaskBits());
+        assertEquals(128, parseCidrAddress("::1/128").getNetmaskBits());
+        // the netmask is decimal digits only: no sign, no non-ASCII digits
+        assertNull(parseCidrAddress("10.0.0.0/+24"));
+        assertNull(parseCidrAddress("10.0.0.0/-0"));
+        assertNull(parseCidrAddress("::1/+128"));
+        assertNull(parseCidrAddress("::/-0"));
+        assertNull(parseCidrAddress("10.0.0.0/\u0662\u0664")); // Arabic-Indic 24
+        assertNull(parseCidrAddress("10.0.0.0/\uff18")); // fullwidth 8
+        assertNull(parseCidrAddress("10.0.0.0/"));
+    }
+
     /**
      * Test {@link Inet#toOptimalString(byte[])} directly and error validation.
      */

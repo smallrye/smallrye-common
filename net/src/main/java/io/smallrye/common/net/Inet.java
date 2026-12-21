@@ -772,9 +772,15 @@ public final class Inet {
         if (idx == -1) {
             return null;
         }
+        final String maskString = address.substring(idx + 1);
+        for (int i = 0; i < maskString.length(); i++) {
+            if (!isAsciiDigit(maskString.charAt(i))) {
+                return null;
+            }
+        }
         int mask;
         try {
-            mask = Integer.parseInt(address.substring(idx + 1));
+            mask = Integer.parseInt(maskString);
         } catch (NumberFormatException e) {
             return null;
         }
